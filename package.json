@@ -1,0 +1,37 @@
+{
+  "name": "dr-morbid-api",
+  "version": "1.0.0",
+  "type":"module",
+  "description": "Bilingual (ES/EN) REST API that recommends horror movies through a medical-consultation questionnaire. Node.js, TypeScript, Express, MySQL.",
+  "main": "dist/index.js",
+"scripts": {
+  "dev": "tsx watch src/index.ts",
+  "build": "tsc",
+  "start": "node dist/index.js",
+  "test": "vitest"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arperezch13/dr-morbid-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/arperezch13/dr-morbid-api/issues"
+  },
+  "homepage": "https://github.com/arperezch13/dr-morbid-api#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
