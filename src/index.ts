@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { pool } from "./db.js";
+import { questionsRouter } from "./routes/questions.js";
 
 const app = express();
 app.use(express.json());
@@ -18,6 +19,8 @@ try {
     res.status(503).json({ db: "error" });
 }
 });
+
+app.use("/questions", questionsRouter);
 
 const PORT = process.env.PORT ?? 3000;
 app.listen(PORT, () => {
