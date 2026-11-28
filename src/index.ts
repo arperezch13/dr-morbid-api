@@ -1,10 +1,22 @@
+import "dotenv/config";
 import express from "express";
+import { pool } from "./db.js";
 
 const app = express();
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
 res.json({ status: "ok", name: "dr-morbid-api" });
+});
+
+app.get("/health/db", async (_req, res) => {
+try {
+    await pool.query("SELECT 1");
+    res.json({ db: "ok" });
+} catch (error) {
+    console.error(error);
+    res.status(503).json({ db: "error" });
+}
 });
 
 const PORT = process.env.PORT ?? 3000;
