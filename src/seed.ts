@@ -1,6 +1,7 @@
 import "dotenv/config";
 import mysql from "mysql2/promise";
 import { axes, questions } from "./data/questionnaire.js";
+import { optionWeights } from "./data/weights.js";
 
 const conn = await mysql.createConnection({
 host: process.env.DB_HOST,
@@ -18,12 +19,17 @@ return (rows as { id: number }[])[0].id;
 
 await conn.beginTransaction();
 try {
+  // Ejes: guardamos "code -> id" para usarlo al insertar los pesos
+const axisIds = new Map<string, number>();
 for (const code of axes) {
     await conn.query(
     "INSERT INTO axes (code) VALUES (?) ON DUPLICATE KEY UPDATE code = code",
     [code]
     );
+    axisIds.set(code, await findId("SELECT id FROM axes WHERE code = ?", [code]));
 }
+
+const usedWeightKeys = new Set<string>();
 
 for (const [i, q] of questions.entries()) {
     await conn.query(
@@ -55,7 +61,26 @@ for (const [i, q] of questions.entries()) {
         [optionId, locale, text]
         );
     }
+
+      // Pesos: borramos los de esta opción y los reinsertamos desde el archivo
+    const key = `${q.code}.${o.code}`;
+    usedWeightKeys.add(key);
+    await conn.query("DELETE FROM option_axis_weights WHERE option_id = ?", [optionId]);
+    for (const [axisCode, weight] of Object.entries(optionWeights[key] ?? {})) {
+        const axisId = axisIds.get(axisCode);
+        if (axisId === undefined) throw new Error(`Eje desconocido: ${axisCode}`);
+        await conn.query(
+        "INSERT INTO option_axis_weights (option_id, axis_id, weight) VALUES (?, ?, ?)",
+        [optionId, axisId, weight]
+        );
     }
+    }
+}
+
+  // Si hay una clave en weights.ts que no coincide con ninguna opción, es un error de escritura
+const unknownKeys = Object.keys(optionWeights).filter((k) => !usedWeightKeys.has(k));
+if (unknownKeys.length > 0) {
+    throw new Error(`Pesos para opciones inexistentes: ${unknownKeys.join(", ")}`);
 }
 
 await conn.commit();
